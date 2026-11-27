@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEBA ERP | نظام إدارة الأعمال</title>
+<style>
+:root{--navy:#132238;--blue:#2457c5;--bg:#f3f6fb;--card:#fff;--text:#172033;--muted:#68758a;--line:#e3e9f2;--green:#13845b;--red:#c33b48;--amber:#a86608}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:23px;font-weight:800;letter-spacing:.3px}.brand small{display:block;font-size:12px;font-weight:400;color:#c4d0e0;margin-top:5px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}button,.btn{border:0;border-radius:9px;padding:10px 13px;cursor:pointer;font-weight:700;font-family:inherit;background:var(--blue);color:white}button.secondary{background:#e8eef9;color:#243d6b}button.danger{background:#fff0f0;color:var(--red)}button.green{background:var(--green)}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 76px)}aside{background:#fff;border-left:1px solid var(--line);padding:14px}
+.navbtn{display:block;width:100%;text-align:right;background:transparent;color:#35445c;margin:4px 0;padding:12px;border-radius:9px}.navbtn.active,.navbtn:hover{background:#eaf0ff;color:var(--blue)}
+main{padding:24px;min-width:0}.pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}.pagehead h1{font-size:25px;margin:0 0 6px}.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #14294b08}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:27px;font-weight:800;margin:12px 0 5px}.metric-note{font-size:12px;color:var(--muted)}
+.panel{margin-bottom:17px}.panel h2{font-size:17px;margin:0 0 15px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:12px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--muted);font-weight:700;background:#f8faff}tr:last-child td{border-bottom:0}.tablewrap{overflow:auto}
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #d5deeb;border-radius:8px;font-family:inherit;background:#fff;color:var(--text)}.field textarea{min-height:75px}.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{display:inline-block;border-radius:20px;padding:5px 9px;background:#eaf7f0;color:var(--green);font-size:12px}.badge.warn{background:#fff4df;color:var(--amber)}.badge.low{background:#ffeded;color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:25px}.hidden{display:none!important}.search{max-width:280px}
+.notice{background:#fff7e7;border:1px solid #f1d9a6;color:#6c4b0d;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.7;margin-bottom:17px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:900px){.shell{grid-template-columns:1fr}aside{display:flex;overflow:auto;gap:5px;border-left:0;border-bottom:1px solid var(--line);padding:8px}.navbtn{white-space:nowrap;width:auto;margin:0}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:14px}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr;gap:8px}.metric{font-size:21px}.card{padding:12px}.formgrid{grid-template-columns:1fr}header{padding:13px}.brand{font-size:20px}.pagehead h1{font-size:21px}th,td{white-space:normal;font-size:12px;padding:9px 6px}}
+#printArea{display:none}
+@media print{
+ body{background:#fff}
+ header,.shell,footer{display:none!important}
+ #printArea{display:block!important}
+ .inv{max-width:720px;margin:0 auto;padding:24px;color:#000;font-size:14px;line-height:1.8}
+ .inv-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #132238;padding-bottom:12px;margin-bottom:16px}
+ .inv-company{font-size:26px;font-weight:800}
+ .inv-title{font-size:19px;font-weight:700;color:#2457c5}
+ .inv-meta{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:16px}
+ .inv-table{width:100%;border-collapse:collapse;margin-bottom:14px}
+ .inv-table th,.inv-table td{border:1px solid #999;padding:9px;text-align:right}
+ .inv-table tfoot td{font-weight:800;background:#f0f0f0}
+ .inv-notes{margin:10px 0 24px}
+ .inv-sign{display:flex;justify-content:space-between;margin-top:55px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span id="brandName">TEBA</span> ERP <small>نظام إدارة موارد المؤسسة | نسخة محلية تعمل بدون إنترنت</small></div>
+  <div class="header-actions">
+    <button class="secondary" onclick="exportAll()">تصدير نسخة احتياطية</button>
+    <button class="secondary" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
+    <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importAll(event)">
+  </div>
+</header>
+<div class="shell">
+<aside id="nav">
+  <button class="navbtn active" data-page="dashboard">▦ لوحة التحكم</button>
+  <button class="navbtn" data-page="sales">↗ المبيعات</button>
+  <button class="navbtn" data-page="purchases">↙ المشتريات</button>
+  <button class="navbtn" data-page="inventory">▤ المخازن والأصناف</button>
+  <button class="navbtn" data-page="customers">♙ العملاء</button>
+  <button class="navbtn" data-page="suppliers">♧ الموردون</button>
+  <button class="navbtn" data-page="reports">▥ التقارير</button>
+  <button class="navbtn" data-page="settings">⚙ إعدادات وبيانات</button>
+</aside>
+<main>
+<section id="page-dashboard">
+  <div class="pagehead"><div><h1>لوحة التحكم</h1><div class="muted">ملخص حركة العمل المسجلة على هذا الجهاز</div></div><button onclick="renderAll()">تحديث البيانات</button></div>
+  <div class="notice"><b>تنبيه مهم:</b> البيانات محفوظة داخل المتصفح على هذا الجهاز فقط. استخدم «تصدير نسخة احتياطية» بانتظام. لا تدخل بيانات حقيقية حساسة قبل إعداد النسخة الإنتاجية والصلاحيات والنسخ الاحتياطي المشترك.</div>
+  <div class="cards">
+    <div class="card"><div class="metric-label">إجمالي المبيعات</div><div class="metric" id="mSales">0 ج.م</div><div class="metric-note">من فواتير المبيعات المسجلة</div></div>
+    <div class="card"><div class="metric-label">إجمالي المشتريات</div><div class="metric" id="mPurchases">0 ج.م</div><div class="metric-note">من فواتير المشتريات المسجلة</div></div>
+    <div class="card"><div class="metric-label">عدد الأصناف</div><div class="metric" id="mItems">0</div><div class="metric-note">أصناف معرفة بالنظام</div></div>
+    <div class="card"><div class="metric-label">أصناف منخفضة المخزون</div><div class="metric" id="mLow">0</div><div class="metric-note">تحتاج مراجعة وإعادة طلب</div></div>
+  </div>
+  <div class="panel"><h2>آخر العمليات</h2><div class="tablewrap" id="recent"></div></div>
+  <div class="panel"><h2>تنبيهات المخزون</h2><div class="tablewrap" id="lowStock"></div></div>
+</section>
+
+<section id="page-sales" class="hidden">
+ <div class="pagehead"><div><h1>المبيعات</h1><div class="muted">تسجيل فواتير البيع وخصم الكمية من المخزون</div></div><button onclick="showForm('saleForm')">+ فاتورة بيع</button></div>
+ <div id="saleForm" class="panel hidden"><h2>فاتورة بيع جديدة</h2><form id="salesForm"><div class="formgrid">
+  <div class="field"><label>التاريخ</label><input name="date" type="date" required></div>
+  <div class="field"><label>العميل</label><select name="party" id="saleParty"></select></div>
+  <div class="field"><label>الصنف</label><select name="item" id="saleItem" required></select></div>
+  <div class="field"><label>الكمية</label><input name="qty" type="number" min="0.01" step="0.01" required value="1"></div>
+  <div class="field"><label>سعر الوحدة (ج.م)</label><input name="price" type="number" min="0" step="0.01" required></div>
+  <div class="field"><label>ملاحظات</label><input name="notes" placeholder="اختياري"></div>
+ </div><div class="form-actions"><button type="submit">حفظ الفاتورة</button><button type="button" class="secondary" onclick="hideForm('saleForm')">إلغاء</button></div></form></div>
+ <div class="panel"><div class="panel-head"><h2>فواتير المبيعات</h2><input class="field search" id="salesSearch" placeholder="بحث في الفواتير..." oninput="renderSales()"></div><div class="tablewrap" id="salesTable"></div></div>
+</section>
+
+<section id="page-purchases" class="hidden">
+ <div class="pagehead"><div><h1>المشتريات</h1><div class="muted">تسجيل فواتير الشراء وإضافة الكميات للمخزون</div></div><button onclick="showForm('purchaseForm')">+ فاتورة شراء</button></div>
+ <div id="purchaseForm" class="panel hidden"><h2>فاتورة شراء جديدة</h2><form id="purchasesForm"><div class="formgrid">
+  <div class="field"><label>التاريخ</label><input name="date" type="date" required></div>
+  <div class="field"><label>المورد</label><select name="party" id="purchaseParty"></select></div>
+  <div class="field"><label>الصنف</label><select name="item" id="purchaseItem" required></select></div>
+  <div class="field"><label>الكمية</label><input name="qty" type="number" min="0.01" step="0.01" required value="1"></div>
+  <div class="field"><label>تكلفة الوحدة (ج.م)</label><input name="price" type="number" min="0" step="0.01" required></div>
+  <div class="field"><label>ملاحظات</label><input name="notes" placeholder="اختياري"></div>
+ </div><div class="form-actions"><button type="submit">حفظ الفاتورة</button><button type="button" class="secondary" onclick="hideForm('purchaseForm')">إلغاء</button></div></form></div>
+ <div class="panel"><div class="panel-head"><h2>فواتير المشتريات</h2><input class="field search" id="purchasesSearch" placeholder="بحث في الفواتير..." oninput="renderPurchases()"></div><div class="tablewrap" id="purchasesTable"></div></div>
+</section>
+
+<section id="page-inventory" class="hidden">
+ <div class="pagehead"><div><h1>المخازن والأصناف</h1><div class="muted">تعريف الأصناف ومتابعة الكميات وحد إعادة الطلب</div></div><button onclick="showForm('itemForm')">+ صنف جديد</button></div>
+ <div id="itemForm" class="panel hidden"><h2>تعريف صنف</h2><form id="itemsForm"><div class="formgrid">
+  <div class="field"><label>كود الصنف</label><input name="code" required placeholder="مثال: ITM-001"></div>
+  <div class="field"><label>اسم الصنف</label><input name="name" required></div>
+  <div class="field"><label>الوحدة</label><select name="unit"><option>قطعة</option><option>كرتونة</option><option>متر</option><option>كيلوجرام</option><option>لتر</option><option>علبة</option></select></div>
+  <div class="field"><label>رصيد افتتاحي</label><input name="stock" type="number" min="0" step="0.01" value="0" required></div>
+  <div class="field"><label>حد إعادة الطلب</label><input name="min" type="number" min="0" step="0.01" value="5" required></div>
+  <div class="field"><label>سعر البيع الافتراضي (ج.م)</label><input name="price" type="number" min="0" step="0.01" value="0" required></div>
+ </div><div class="form-actions"><button type="submit">حفظ الصنف</button><button type="button" class="secondary" onclick="hideForm('itemForm')">إلغاء</button></div></form></div>
+ <div class="panel"><div class="panel-head"><h2>قائمة الأصناف</h2><input class="field search" id="itemsSearch" placeholder="بحث بالكود أو الاسم..." oninput="renderInventory()"></div><div class="tablewrap" id="inventoryTable"></div></div>
+</section>
+
+<section id="page-customers" class="hidden">
+ <div class="pagehead"><div><h1>العملاء</h1><div class="muted">دليل العملاء وبيانات التواصل</div></div><button onclick="showForm('customerForm')">+ عميل جديد</button></div>
+ <div id="customerForm" class="panel hidden"><h2>إضافة عميل</h2><form id="customersForm"><div class="formgrid">
+  <div class="field"><label>اسم العميل</label><input name="name" required></div><div class="field"><label>رقم الهاتف</label><input name="phone"></div><div class="field"><label>البريد الإلكتروني</label><input name="email" type="email"></div><div class="field"><label>العنوان</label><input name="address"></div>
+ </div><div class="form-actions"><button>حفظ العميل</button><button type="button" class="secondary" onclick="hideForm('customerForm')">إلغاء</button></div></form></div>
+ <div class="panel"><h2>قائمة العملاء</h2><div class="tablewrap" id="customersTable"></div></div>
+</section>
+
+<section id="page-suppliers" class="hidden">
+ <div class="pagehead"><div><h1>الموردون</h1><div class="muted">دليل الموردين وبيانات التواصل</div></div><button onclick="showForm('supplierForm')">+ مورد جديد</button></div>
+ <div id="supplierForm" class="panel hidden"><h2>إضافة مورد</h2><form id="suppliersForm"><div class="formgrid">
+  <div class="field"><label>اسم المورد</label><input name="name" required></div><div class="field"><label>رقم الهاتف</label><input name="phone"></div><div class="field"><label>البريد الإلكتروني</label><input name="email" type="email"></div><div class="field"><label>العنوان</label><input name="address"></div>
+ </div><div class="form-actions"><button>حفظ المورد</button><button type="button" class="secondary" onclick="hideForm('supplierForm')">إلغاء</button></div></form></div>
+ <div class="panel"><h2>قائمة الموردين</h2><div class="tablewrap" id="suppliersTable"></div></div>
+</section>
+
+<section id="page-reports" class="hidden">
+ <div class="pagehead"><div><h1>التقارير</h1><div class="muted">تقارير المبيعات والمشتريات لفترة محددة</div></div><button onclick="exportCSV()">تصدير تقرير CSV (يفتح في Excel)</button></div>
+ <div class="panel"><h2>اختيار الفترة</h2><div class="formgrid"><div class="field"><label>من تاريخ</label><input type="date" id="repFrom" onchange="renderReports()"></div><div class="field"><label>إلى تاريخ</label><input type="date" id="repTo" onchange="renderReports()"></div><div class="field"><label>&nbsp;</label><button class="secondary" onclick="clearRepFilter()">كل الفترات</button></div></div></div>
+ <div class="cards"><div class="card"><div class="metric-label">صافي (مبيعات الفترة ناقص مشترياتها)</div><div class="metric" id="rNet">0 ج.م</div><div class="metric-note">ليس صافي ربح محاسبي</div></div><div class="card"><div class="metric-label">قيمة المخزون التقديرية</div><div class="metric" id="rStock">0 ج.م</div><div class="metric-note">باستخدام سعر البيع الافتراضي</div></div></div>
+ <div class="panel"><h2>ملخص الفترة</h2><div class="tablewrap" id="repSummary"></div></div>
+ <div class="panel"><h2>حركة الأصناف في الفترة</h2><div class="tablewrap" id="repItems"></div></div>
+</section>
+
+<section id="page-settings" class="hidden">
+ <div class="pagehead"><div><h1>الإعدادات وبيانات الشركة</h1><div class="muted">تخصيص الاسم والنسخ الاحتياطي</div></div></div>
+ <div class="panel"><h2>بيانات المنشأة</h2><form id="settingsForm"><div class="formgrid"><div class="field"><label>اسم المنشأة</label><input name="company" id="companyName" value="TEBA"></div><div class="field"><label>العملة</label><select name="currency" id="currency"><option value="ج.م">جنيه مصري (ج.م)</option><option value="ر.س">ريال سعودي (ر.س)</option><option value="$">دولار ($)</option></select></div></div><div class="form-actions"><button>حفظ الإعدادات</button></div></form></div>
+ <div class="panel"><h2>إدارة البيانات</h2><p class="muted">تصدير نسخة احتياطية يحفظ الأصناف والعملاء والموردين والفواتير في ملف JSON. الاستيراد يستبدل بيانات المتصفح الحالية.</p><div class="form-actions"><button onclick="exportAll()">تنزيل نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('importFile').click()">استيراد نسخة احتياطية</button><button class="danger" onclick="resetData()">مسح جميع البيانات</button></div></div>
+ <div class="notice">هذه النسخة لا تحتوي حتى الآن على دفتر أستاذ مزدوج القيد، ضرائب وفاتورة إلكترونية، صلاحيات مستخدمين، سجل تدقيق، أو مزامنة بين الأجهزة. لا تستخدمها وحدها لإقفال حسابات رسمية.</div>
+</section>
+<footer>TEBA ERP — نموذج أولي محلي قابل للتجربة | جميع المبالغ بالجنيه المصري ما لم تغيّر الإعدادات</footer>
+</main>
+</div>
+<div id="printArea"></div>
+<script>
+const KEY='teba_erp_local_v1';
+const blank=()=>({items:[],customers:[],suppliers:[],sales:[],purchases:[],counters:{sale:0,purchase:0},settings:{company:'TEBA',currency:'ج.م'}});
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){return blank()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return (Number(n)||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' '+(db.settings.currency||'ج.م')}
+function dateToday(){return new Date().toISOString().slice(0,10)}
+function sum(arr){return arr.reduce((a,x)=>a+Number(x.total||0),0)}
+function item(id){return db.items.find(x=>x.id===id)}
+function partyName(type,id){let arr=type==='customer'?db.customers:db.suppliers;return arr.find(x=>x.id===id)?.name||'—'}
+function table(headers,rows){if(!rows.length)return '<div class="empty">لا توجد بيانات مسجلة حتى الآن</div>';return '<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'}
+function nav(page){document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!=='page-'+page));renderAll()}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.page)));
+function showForm(id){document.getElementById(id).classList.remove('hidden');document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'})}
+function hideForm(id){document.getElementById(id).classList.add('hidden')}
+function options(el,arr,first){let node=document.getElementById(el);node.innerHTML=(first?'<option value="">'+first+'</option>':'')+arr.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')}
+function refreshOptions(){options('saleParty',db.customers,'اختر العميل');options('purchaseParty',db.suppliers,'اختر المورد');options('saleItem',db.items.map(x=>({id:x.id,name:x.code+' — '+x.name+' (متاح: '+x.stock+')'})),'اختر الصنف');options('purchaseItem',db.items.map(x=>({id:x.id,name:x.code+' — '+x.name})),'اختر الصنف')}
+document.getElementById('saleItem').addEventListener('change',e=>{let it=item(e.target.value);if(it)document.querySelector('#salesForm [name=price]').value=it.price||0});
+document.getElementById('salesForm').elements.date.value=dateToday();
+document.getElementById('purchasesForm').elements.date.value=dateToday();
+document.getElementById('salesForm').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target),it=item(f.get('item')),qty=Number(f.get('qty')),price=Number(f.get('price'));if(!it)return alert('اختر صنفًا أولاً');if(qty>Number(it.stock))return alert('الكمية المطلوبة أكبر من الرصيد المتاح ('+it.stock+')');if(!confirm('تأكيد حفظ فاتورة البيع بإجمالي '+money(qty*price)+'؟'))return;it.stock=Number(it.stock)-qty;db.counters=db.counters||{sale:0,purchase:0};db.counters.sale++;db.sales.unshift({id:uid(),invoiceNo:'S-'+String(db.counters.sale).padStart(4,'0'),date:f.get('date'),party:f.get('party'),partyName:partyName('customer',f.get('party')),item:it.id,itemName:it.name,code:it.code,qty,price,total:qty*price,notes:f.get('notes')});save();e.target.reset();e.target.elements.date.value=dateToday();hideForm('saleForm');alert('تم حفظ فاتورة البيع وخصم الكمية من المخزون.')});
+document.getElementById('purchasesForm').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target),it=item(f.get('item')),qty=Number(f.get('qty')),price=Number(f.get('price'));if(!it)return alert('اختر صنفًا أولاً');if(!confirm('تأكيد حفظ فاتورة الشراء بإجمالي '+money(qty*price)+'؟'))return;it.stock=Number(it.stock)+qty;db.counters=db.counters||{sale:0,purchase:0};db.counters.purchase++;db.purchases.unshift({id:uid(),invoiceNo:'P-'+String(db.counters.purchase).padStart(4,'0'),date:f.get('date'),party:f.get('party'),partyName:partyName('supplier',f.get('party')),item:it.id,itemName:it.name,code:it.code,qty,price,total:qty*price,notes:f.get('notes')});save();e.target.reset();e.target.elements.date.value=dateToday();hideForm('purchaseForm');alert('تم حفظ فاتورة الشراء وإضافة الكمية للمخزون.')});
+document.getElementById('itemsForm').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target),code=f.get('code').trim();if(db.items.some(x=>x.code.toLowerCase()===code.toLowerCase()))return alert('كود الصنف مستخدم بالفعل');db.items.push({id:uid(),code,name:f.get('name').trim(),unit:f.get('unit'),stock:Number(f.get('stock')),min:Number(f.get('min')),price:Number(f.get('price'))});save();e.target.reset();hideForm('itemForm');alert('تم حفظ الصنف.')});
+function partyForm(formId,type){document.getElementById(formId).addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target),arr=type==='customer'?db.customers:db.suppliers;arr.push({id:uid(),name:f.get('name').trim(),phone:f.get('phone'),email:f.get('email'),address:f.get('address')});save();e.target.reset();hideForm(type==='customer'?'customerForm':'supplierForm');alert('تم الحفظ بنجاح.')})}
+partyForm('customersForm','customer');partyForm('suppliersForm','supplier');
+document.getElementById('settingsForm').addEventListener('submit',e=>{e.preventDefault();db.settings.company=document.getElementById('companyName').value.trim()||'TEBA';db.settings.currency=document.getElementById('currency').value;save();alert('تم حفظ الإعدادات')});
+function uid(){return 'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,6).toUpperCase()}
+function renderDashboard(){document.getElementById('mSales').textContent=money(sum(db.sales));document.getElementById('mPurchases').textContent=money(sum(db.purchases));document.getElementById('mItems').textContent=db.items.length;let low=db.items.filter(x=>Number(x.stock)<=Number(x.min));document.getElementById('mLow').textContent=low.length;
+let all=[...db.sales.map(x=>({...x,kind:'بيع'})),...db.purchases.map(x=>({...x,kind:'شراء'}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+document.getElementById('recent').innerHTML=table(['النوع','التاريخ','الصنف','الطرف','الكمية','الإجمالي'],all.map(x=>'<tr><td>'+x.kind+'</td><td>'+esc(x.date)+'</td><td>'+esc(x.itemName)+'</td><td>'+esc(x.partyName||'—')+'</td><td>'+x.qty+'</td><td>'+money(x.total)+'</td></tr>'));
+document.getElementById('lowStock').innerHTML=table(['الكود','الصنف','الرصيد','حد الطلب','الحالة'],low.map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+x.stock+' '+esc(x.unit)+'</td><td>'+x.min+'</td><td><span class="badge low">مخزون منخفض</span></td></tr>'))}
+function invLabel(x){return esc(x.invoiceNo||x.id)}
+function printInvoice(kind,id){let x=(kind==='sale'?db.sales:db.purchases).find(v=>v.id===id);if(!x)return;let isSale=kind==='sale';document.getElementById('printArea').innerHTML='<div class="inv"><div class="inv-head"><div class="inv-company">'+esc(db.settings.company||'TEBA')+'</div><div class="inv-title">'+(isSale?'فاتورة بيع':'فاتورة شراء')+'</div></div><div class="inv-meta"><div><b>رقم الفاتورة:</b> '+invLabel(x)+'</div><div><b>التاريخ:</b> '+esc(x.date)+'</div><div><b>'+(isSale?'العميل':'المورد')+':</b> '+esc(x.partyName||'—')+'</div></div><table class="inv-table"><thead><tr><th>الصنف</th><th>الكود</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody><tr><td>'+esc(x.itemName)+'</td><td>'+esc(x.code||'—')+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.total)+'</td></tr></tbody><tfoot><tr><td colspan="4">الإجمالي</td><td>'+money(x.total)+'</td></tr></tfoot></table>'+(x.notes?'<div class="inv-notes"><b>ملاحظات:</b> '+esc(x.notes)+'</div>':'')+'<div class="inv-sign"><span>توقيع المستلم: ........................</span><span>توقيع المحاسب: ........................</span></div></div>';window.print()}
+function renderSales(){let q=(document.getElementById('salesSearch')?.value||'').toLowerCase();let a=db.sales.filter(x=>(x.itemName+' '+x.partyName+' '+x.date+' '+x.id+' '+(x.invoiceNo||'')).toLowerCase().includes(q));document.getElementById('salesTable').innerHTML=table(['رقم الفاتورة','التاريخ','العميل','الصنف','الكمية','سعر الوحدة','الإجمالي','طباعة'],a.map(x=>'<tr><td>'+invLabel(x)+'</td><td>'+esc(x.date)+'</td><td>'+esc(x.partyName||'—')+'</td><td>'+esc(x.itemName)+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.total)+'</td><td><button class="secondary" style="padding:6px 9px" onclick="printInvoice(\'sale\',\''+x.id+'\')">طباعة</button></td></tr>'))}
+function renderPurchases(){let q=(document.getElementById('purchasesSearch')?.value||'').toLowerCase();let a=db.purchases.filter(x=>(x.itemName+' '+x.partyName+' '+x.date+' '+x.id+' '+(x.invoiceNo||'')).toLowerCase().includes(q));document.getElementById('purchasesTable').innerHTML=table(['رقم الفاتورة','التاريخ','المورد','الصنف','الكمية','تكلفة الوحدة','الإجمالي','طباعة'],a.map(x=>'<tr><td>'+invLabel(x)+'</td><td>'+esc(x.date)+'</td><td>'+esc(x.partyName||'—')+'</td><td>'+esc(x.itemName)+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.total)+'</td><td><button class="secondary" style="padding:6px 9px" onclick="printInvoice(\'purchase\',\''+x.id+'\')">طباعة</button></td></tr>'))}
+function renderInventory(){let q=(document.getElementById('itemsSearch')?.value||'').toLowerCase();let a=db.items.filter(x=>(x.name+' '+x.code).toLowerCase().includes(q));document.getElementById('inventoryTable').innerHTML=table(['الكود','الصنف','الوحدة','الرصيد','حد الطلب','سعر البيع','الحالة'],a.map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.unit)+'</td><td>'+x.stock+'</td><td>'+x.min+'</td><td>'+money(x.price)+'</td><td>'+(x.stock<=x.min?'<span class="badge low">منخفض</span>':'<span class="badge">متاح</span>')+'</td></tr>'))}
+function renderParties(type){let arr=type==='customer'?db.customers:db.suppliers,id=type==='customer'?'customersTable':'suppliersTable';document.getElementById(id).innerHTML=table(['الاسم','الهاتف','البريد الإلكتروني','العنوان'],arr.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.phone||'—')+'</td><td>'+esc(x.email||'—')+'</td><td>'+esc(x.address||'—')+'</td></tr>'))}
+function repFiltered(){let f=document.getElementById('repFrom')?.value||'',t=document.getElementById('repTo')?.value||'';let ok=x=>(!f||x.date>=f)&&(!t||x.date<=t);return {s:db.sales.filter(ok),p:db.purchases.filter(ok),f,t}}
+function clearRepFilter(){document.getElementById('repFrom').value='';document.getElementById('repTo').value='';renderReports()}
+function renderReports(){let r=repFiltered();document.getElementById('rNet').textContent=money(sum(r.s)-sum(r.p));document.getElementById('rStock').textContent=money(db.items.reduce((a,x)=>a+Number(x.stock)*Number(x.price),0));let period=(r.f||r.t)?('من '+(r.f||'البداية')+' إلى '+(r.t||'اليوم')):'كل الفترات';let rows=[['الفترة',period],['إجمالي المبيعات',sum(r.s)],['عدد فواتير البيع',r.s.length],['إجمالي المشتريات',sum(r.p)],['عدد فواتير الشراء',r.p.length],['عدد العملاء',db.customers.length],['عدد الموردين',db.suppliers.length],['عدد الأصناف',db.items.length]];document.getElementById('repSummary').innerHTML=table(['المؤشر','القيمة'],rows.map(x=>'<tr><td>'+x[0]+'</td><td>'+(typeof x[1]==='number'&&String(x[0]).includes('إجمالي')?money(x[1]):x[1])+'</td></tr>'));let byItem={};r.s.forEach(x=>{let k=x.item||x.itemName;byItem[k]=byItem[k]||{name:x.itemName,sq:0,sv:0,pq:0,pv:0};byItem[k].sq+=Number(x.qty);byItem[k].sv+=Number(x.total)});r.p.forEach(x=>{let k=x.item||x.itemName;byItem[k]=byItem[k]||{name:x.itemName,sq:0,sv:0,pq:0,pv:0};byItem[k].pq+=Number(x.qty);byItem[k].pv+=Number(x.total)});let ir=Object.values(byItem).sort((a,b)=>b.sv-a.sv);document.getElementById('repItems').innerHTML=table(['الصنف','كمية مباعة','قيمة المبيعات','كمية مشتراة','قيمة المشتريات'],ir.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.sq+'</td><td>'+money(x.sv)+'</td><td>'+x.pq+'</td><td>'+money(x.pv)+'</td></tr>'))}
+function renderAll(){refreshOptions();renderDashboard();renderSales();renderPurchases();renderInventory();renderParties('customer');renderParties('supplier');renderReports();document.getElementById('companyName').value=db.settings.company||'TEBA';document.getElementById('currency').value=db.settings.currency||'ج.م';document.getElementById('brandName').textContent=db.settings.company||'TEBA';document.title=(db.settings.company||'TEBA')+' ERP'}
+function exportAll(){let out={...db,meta:{app:'teba-erp',schema:2,exportedAt:new Date().toISOString()}};let blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json;charset=utf-8'});download(blob,'TEBA_ERP_backup_'+dateToday()+'.json')}
+function exportCSV(){let r=repFiltered();let rows=[['نوع الحركة','التاريخ','رقم الفاتورة','الطرف','الصنف','الكود','الكمية','سعر الوحدة','الإجمالي'],...r.s.map(x=>['بيع',x.date,x.invoiceNo||x.id,x.partyName,x.itemName,x.code,x.qty,x.price,x.total]),...r.p.map(x=>['شراء',x.date,x.invoiceNo||x.id,x.partyName,x.itemName,x.code,x.qty,x.price,x.total])];let csv='\ufeff'+rows.map(rw=>rw.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'TEBA_ERP_report_'+dateToday()+'.csv')}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function importAll(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.items)||!Array.isArray(x.sales)||!Array.isArray(x.purchases))throw Error();if(!confirm('سيتم استبدال البيانات الحالية بالنسخة المستوردة. هل تريد المتابعة؟'))return;db={...blank(),...x,settings:{...blank().settings,...(x.settings||{})}};save();alert('تم استيراد النسخة.')}catch(err){alert('الملف غير صالح أو ليس نسخة TEBA ERP.')}e.target.value=''};r.readAsText(file)}
+function resetData(){if(confirm('تحذير: سيتم حذف جميع البيانات المحلية نهائيًا. صدّر نسخة احتياطية أولًا. هل تريد المتابعة؟')&&confirm('تأكيد أخير: حذف كل البيانات؟')){db=blank();save();alert('تم مسح البيانات.');}}
+renderAll();
+</script>
+</body>
+</html>
