@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>رَصّة</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f172a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f172a"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -70,11 +70,33 @@ function place(d){var n=0;d.p.s.forEach(function(row,i){row.forEach(function(v,j
  var rows=[],cols=[];for(var r=0;r<N;r++)if(g[r].every(Boolean))rows.push(r);
  for(var c=0;c<N;c++){var f=true;for(r=0;r<N;r++)if(!g[r][c])f=false;if(f)cols.push(c)}
  var L=rows.length+cols.length;rows.forEach(function(r){for(var c=0;c<N;c++)g[r][c]=0});cols.forEach(function(c){for(var r=0;r<N;r++)g[r][c]=0});
- if(L)score+=L*10*L;if(navigator.vibrate&&L)navigator.vibrate(30)}
+ if(L)score+=L*10*L;sfx(L?"clear":"pop",L);if(navigator.vibrate&&L)navigator.vibrate(30)}
 function check(){if(pcs.every(function(p){return p.used})){newSet();tr()}
  draw();if(!pcs.some(function(p){return!p.used&&can(p.s)})){var b=best();if(score>b)try{localStorage.setItem("rbest",score)}catch(e){}
-  document.getElementById("fs").textContent="نتيجتك: "+score+(score>b?" 🔥 رقم قياسي!":"");document.getElementById("ov").style.display="flex"}}
+  document.getElementById("fs").textContent="نتيجتك: "+score+(score>b?" 🔥 رقم قياسي!":"");document.getElementById("ov").style.display="flex";sfx("over")}}
 function start(){g=[];for(var r=0;r<N;r++)g.push(new Array(N).fill(0));score=0;document.getElementById("ov").style.display="none";newSet();draw();tr()}
+
+var AC=null,muted=false,bgT=null,bgI=0;
+try{muted=localStorage.getItem("rmute")==="1"}catch(e){}
+function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,t0,d,type,v){var a=AC;if(!a)return;var o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,a.currentTime+t0);
+ g.gain.setValueAtTime(0.0001,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(v||0.2,a.currentTime+t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+t0+d);
+ o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+0.05)}
+function sfx(k,n){if(muted||!ac())return;
+ if(k==="pop"){tone(520,0,.09,"sine",.25);tone(780,.04,.08,"sine",.15)}
+ else if(k==="clear"){var b=[523,659,784,1047,1319];for(var i=0;i<Math.min(3+n,5);i++)tone(b[i],i*.07,.18,"triangle",.22)}
+ else if(k==="over"){[392,330,262,196].forEach(function(f,i){tone(f,i*.18,.3,"sawtooth",.12)})}
+ else if(k==="start"){tone(440,0,.08,"sine",.15)}}
+function bgStart(){bgStop();if(muted||!AC)return;var sc=[262,294,330,392,440];bgT=setInterval(function(){if(muted||!AC)return;var f=sc[Math.floor(Math.random()*5)];tone(f,0,.9,"sine",.04);if(bgI++%2==0)tone(f/2,0,1.2,"sine",.035)},900)}
+function bgStop(){if(bgT){clearInterval(bgT);bgT=null}}
+var mb=document.createElement("button");mb.id="mu";mb.setAttribute("aria-label","الصوت");
+mb.style.cssText="position:fixed;top:10px;left:10px;width:42px;height:42px;border:0;border-radius:50%;background:#ffffff26;color:#fff;font-size:1.3rem;z-index:5";
+function mbR(){mb.textContent=muted?"🔇":"🔊"}mbR();
+mb.addEventListener("pointerdown",function(e){e.stopPropagation()});
+mb.onclick=function(){muted=!muted;try{localStorage.setItem("rmute",muted?"1":"0")}catch(e){}mbR();if(muted)bgStop();else{ac();bgStart();sfx("start")}};
+document.body.appendChild(mb);
+window.addEventListener("pointerdown",function f(){ac();if(!bgT)bgStart()},{passive:true});
+document.addEventListener("visibilitychange",function(){if(document.hidden)bgStop();else if(!muted&&AC)bgStart()});
 document.getElementById("re").onclick=start;start();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script></body></html>
