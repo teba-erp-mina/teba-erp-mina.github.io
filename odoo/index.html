@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طيبة ERP</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f3f4f8;color:#222}
+header{background:#714b67;color:#fff;padding:10px 14px;font-size:18px;font-weight:bold}
+nav{display:flex;flex-wrap:wrap;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:0}
+nav button{flex:1;min-width:90px;border:0;background:#fff;padding:12px 6px;font-size:14px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{border-bottom-color:#017e84;color:#017e84;font-weight:bold}
+main{padding:12px;max-width:1000px;margin:auto}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:#fff;border-radius:8px;padding:14px;box-shadow:0 1px 3px #0002}.card b{display:block;font-size:26px;color:#017e84}
+.box{background:#fff;border-radius:8px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0002}
+input,select,textarea{padding:8px;margin:3px;border:1px solid #bbb;border-radius:5px;font-size:14px;font-family:inherit}
+button.b{background:#017e84;color:#fff;border:0;padding:8px 14px;border-radius:5px;cursor:pointer;margin:3px}button.r{background:#c0392b}button.s{padding:4px 8px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{background:#eee}td,th{white-space:nowrap;border-bottom:1px solid #eee;padding:7px;text-align:right}
+.tag{white-space:nowrap;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}.low{color:#c0392b;font-weight:bold}.wrap{overflow-x:auto}
+</style></head><body><header>طيبة للصناعات الهندسية - نظام الإدارة</header>
+<nav id="nav"></nav><main id="app"></main>
+<script>
+const K='teba_erp_v2';let D=JSON.parse(localStorage.getItem(K)||'null')||{cust:[],mat:[],wo:[],pur:[],fg:[],seq:{}};
+let page=(location.hash.slice(1)||'home');const $=s=>document.querySelector(s);
+const save=()=>{localStorage.setItem(K,JSON.stringify(D));render()};
+const today=()=>new Date().toISOString().slice(0,10);
+const pages={home:'الرئيسية',cust:'العملاء',wo:'أوامر الشغل',mat:'مخزن الخامات',pur:'المشتريات',fg:'مخزن المنتج التام'};
+const ST={new:['جديد','#888'],run:['قيد التشغيل','#e67e22'],done:['تم التصنيع','#27ae60'],del:['تم التسليم','#2980b9']};
+function nav(){$('#nav').innerHTML=Object.keys(pages).map(k=>`<button class="${k==page?'on':''}" onclick="page='${k}';render()">${pages[k]}</button>`).join('')}
+const v=id=>document.getElementById(id).value;
+const mat=id=>D.mat.find(m=>m.id==id), cust=c=>D.cust.find(x=>x.code==c);
+const nid=()=>Date.now()+Math.floor(Math.random()*999);
+function addCust(){if(!v('cn').trim())return alert('اكتب اسم العميل');
+ const n=(D.seq.c||0)+1;D.seq.c=n;D.cust.push({code:'C-'+String(n).padStart(3,'0'),name:v('cn').trim(),phone:v('cp'),addr:v('ca')});save()}
+function addMat(){if(!v('mn').trim())return alert('اكتب اسم الخامة');D.mat.push({id:nid(),name:v('mn').trim(),unit:v('mu')||'قطعة',qty:+v('mq')||0,min:+v('mm')||0});save()}
+function addPur(){const m=mat(v('pm')),q=+v('pq');if(!m||!(q>0))return alert('اختر خامة وكمية');
+ m.qty+=q;D.pur.push({id:nid(),date:today(),sup:v('ps'),mat:m.id,qty:q,price:+v('pp')||0});save()}
+function addWO(){const c=v('wc');if(!c)return alert('اختر العميل');if(!v('wd').trim())return alert('اكتب وصف الشغل');
+ const m=mat(v('wm')),mq=+v('wmq')||0;
+ if(m&&mq>m.qty)return alert('الرصيد غير كافي: المتاح '+m.qty);
+ D.seq['j'+c]=(D.seq['j'+c]||0)+1;const j=D.seq['j'+c];
+ if(m&&mq>0)m.qty-=mq;
+ D.wo.push({id:nid(),code:c+'-'+String(j).padStart(2,'0'),cust:c,desc:v('wd').trim(),qty:+v('wq')||1,mat:m?m.id:null,mq,date:today(),st:'new'});save()}
+function step(id){const w=D.wo.find(x=>x.id==id);
+ if(w.st=='new')w.st='run';else if(w.st=='run'){w.st='done';D.fg.push({id:nid(),wo:w.id,code:w.code,desc:w.desc,qty:w.qty,out:false})}
+ save()}
+function deliver(id){const f=D.fg.find(x=>x.id==id);f.out=true;const w=D.wo.find(x=>x.id==f.wo);if(w)w.st='del';save()}
+function del(arr,id){if(confirm('تأكيد الحذف؟')){D[arr]=D[arr].filter(x=>x.id!=id);save()}}
+function delC(code){if(D.wo.some(w=>w.cust==code))return alert('العميل عليه أوامر شغل');D.cust=D.cust.filter(c=>c.code!=code);save()}
+function exp(){const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(D));a.download='teba-backup.json';a.click()}
+const T=(h,r)=>`<div class="wrap"><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${r.join('')||'<tr><td colspan=9>لا توجد بيانات</td></tr>'}</table></div>`;
+const opts=(a,f)=>a.map(f).join('');
+function render(){nav();let h='';
+if(page=='home'){const low=D.mat.filter(m=>m.qty<=m.min);
+ h=`<div class="cards"><div class="card">العملاء<b>${D.cust.length}</b></div><div class="card">أوامر شغل مفتوحة<b>${D.wo.filter(w=>w.st=='new'||w.st=='run').length}</b></div>
+ <div class="card">منتج تام جاهز<b>${D.fg.filter(f=>!f.out).length}</b></div><div class="card">خامات تحت الحد الأدنى<b>${low.length}</b></div></div>
+ <div class="box"><h3>آخر أوامر الشغل</h3>${T(['الكود','العميل','الوصف','الحالة'],D.wo.slice(-5).reverse().map(w=>`<tr><td dir=ltr>${w.code}</td><td>${cust(w.cust)?.name||''}</td><td>${w.desc}</td><td><span class="tag" style="background:${ST[w.st][1]}">${ST[w.st][0]}</span></td></tr>`))}</div>
+ ${low.length?`<div class="box low">تنبيه نقص: ${low.map(m=>m.name+' ('+m.qty+')').join('، ')}</div>`:''}
+ <button class="b" onclick="exp()">نسخة احتياطية</button>`}
+if(page=='cust')h=`<div class="box"><h3>عميل جديد (الكود تلقائي)</h3><input id=cn placeholder="اسم العميل"><input id=cp placeholder="التليفون"><input id=ca placeholder="العنوان"><button class=b onclick="addCust()">حفظ</button></div>
+ <div class="box">${T(['الكود','الاسم','التليفون','عدد الشغلات',''],D.cust.map(c=>`<tr><td dir=ltr>${c.code}</td><td>${c.name}</td><td>${c.phone||''}</td><td>${D.wo.filter(w=>w.cust==c.code).length}</td><td><button class="b r s" onclick="delC('${c.code}')">حذف</button></td></tr>`))}</div>`;
+if(page=='wo')h=`<div class="box"><h3>أمر شغل جديد (الكود = كود العميل - رقم التشغيلة)</h3>
+ <select id=wc><option value="">العميل...</option>${opts(D.cust,c=>`<option value="${c.code}">${c.code} - ${c.name}</option>`)}</select><input id=wd placeholder="وصف الشغل (مثلا: صندوق كهرباء)"><input id=wq type=number placeholder="الكمية">
+ <br><select id=wm><option value="">خامة مسحوبة (اختياري)</option>${opts(D.mat,m=>`<option value="${m.id}">${m.name} (متاح ${m.qty} ${m.unit})</option>`)}</select><input id=wmq type=number placeholder="كمية الخامة"><button class=b onclick="addWO()">حفظ وسحب من المخزن</button></div>
+ <div class="box">${T(['الكود','العميل','الوصف','الكمية','الخامة','الحالة',''],D.wo.slice().reverse().map(w=>`<tr><td dir=ltr><b>${w.code}</b></td><td>${cust(w.cust)?.name||''}</td><td>${w.desc}</td><td>${w.qty}</td><td>${w.mat?(mat(w.mat)?.name||'')+' × '+w.mq:'-'}</td><td><span class="tag" style="background:${ST[w.st][1]}">${ST[w.st][0]}</span></td><td>${w.st=='new'?`<button class="b s" onclick="step(${w.id})">بدء التشغيل</button>`:w.st=='run'?`<button class="b s" onclick="step(${w.id})">تم التصنيع → المخزن</button>`:''}</td></tr>`))}</div>`;
+if(page=='mat')h=`<div class="box"><h3>خامة جديدة</h3><input id=mn placeholder="اسم الخامة (صاج 2مم)"><input id=mu placeholder="الوحدة (لوح/كجم)"><input id=mq type=number placeholder="رصيد افتتاحي"><input id=mm type=number placeholder="الحد الأدنى"><button class=b onclick="addMat()">حفظ</button></div>
+ <div class="box">${T(['الخامة','الوحدة','الرصيد','الحد الأدنى',''],D.mat.map(m=>`<tr><td>${m.name}</td><td>${m.unit}</td><td class="${m.qty<=m.min?'low':''}">${m.qty}</td><td>${m.min}</td><td><button class="b r s" onclick="del('mat',${m.id})">حذف</button></td></tr>`))}</div>`;
+if(page=='pur')h=`<div class="box"><h3>فاتورة شراء (تزود رصيد المخزن تلقائيا)</h3><input id=ps placeholder="المورد"><select id=pm><option value="">الخامة...</option>${opts(D.mat,m=>`<option value="${m.id}">${m.name}</option>`)}</select><input id=pq type=number placeholder="الكمية"><input id=pp type=number placeholder="السعر للوحدة"><button class=b onclick="addPur()">حفظ</button></div>
+ <div class="box">${T(['التاريخ','المورد','الخامة','الكمية','الإجمالي'],D.pur.slice().reverse().map(p=>`<tr><td>${p.date}</td><td>${p.sup}</td><td>${mat(p.mat)?.name||''}</td><td>${p.qty}</td><td>${p.qty*p.price}</td></tr>`))}</div>`;
+if(page=='fg')h=`<div class="box"><h3>المنتج التام (يدخل تلقائي عند "تم التصنيع")</h3>${T(['كود الشغلة','الوصف','الكمية','العميل','الحالة',''],D.fg.slice().reverse().map(f=>{const w=D.wo.find(x=>x.id==f.wo);return `<tr><td dir=ltr><b>${f.code}</b></td><td>${f.desc}</td><td>${f.qty}</td><td>${cust(w?.cust)?.name||''}</td><td>${f.out?'تم التسليم':'في المخزن'}</td><td>${f.out?'':`<button class="b s" onclick="deliver(${f.id})">تسليم للعميل</button>`}</td></tr>`}))}</div>`;
+$('#app').innerHTML=h}
+render();
+</script></body></html>
